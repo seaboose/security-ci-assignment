@@ -1,20 +1,18 @@
-# A failed unit test stops the CI job. Scan failures don’t.
+# Python tests and security scans in GitHub Actions
 
-A failed unit test stops this [GitHub Actions job](.github/workflows/security-ci.yml) before either security scan runs. I set `continue-on-error: true` on both scans, which means a green job can still hide a finding or a scanner failure. Check the individual steps in the [run logs](https://github.com/seaboose/security-ci-assignment/actions/workflows/security-ci.yml).
-
-The [tests](tests/test_app.py) cover two inputs to the [username normalizer](src/app.py). It must return `"adalovelace"` for `"  AdaLovelace  "` and raise `ValueError` for a name made up of spaces and tabs.
+A green [workflow run](https://github.com/seaboose/security-ci-assignment/actions/workflows/security-ci.yml) can still contain a security finding or a failed scan. I set [both scan steps](.github/workflows/security-ci.yml) to `continue-on-error: true`. Check their logs for details.
 
 | Check | What it examines | Can it fail the job? |
 | --- | --- | --- |
-| pytest | The two examples above | Yes |
+| pytest | [Two tests](tests/test_app.py) for [username cleanup](src/app.py) and rejection of blank input | Yes |
 | pip-audit | [Pinned packages](requirements.txt) and their dependencies for known vulnerabilities | No |
-| Bandit | Python source in `src/` for medium or higher severity findings | No |
+| Bandit | Code in `src/` for medium or higher severity findings | No |
 
-The two builds in my [coursework walkthrough](https://seaboose.me/#sdn-checks) used [Safety](https://github.com/seaboose/security-ci-assignment/blob/34621158a03231c45ee1cb65d9a97df40a8bfa6f/.github/workflows/security-ci.yml). After Safety deprecated its `check` command, I switched to pip-audit. It uses a different advisory database, so I wouldn’t compare the finding counts directly.
+The [coursework walkthrough](https://seaboose.me/#sdn-checks) shows two earlier builds using [Safety](https://github.com/seaboose/security-ci-assignment/blob/34621158a03231c45ee1cb65d9a97df40a8bfa6f/.github/workflows/security-ci.yml). Safety and pip-audit use different advisory databases, so I wouldn’t compare their finding counts directly.
 
 ## Run the two tests locally
 
-The tests only need the standard library. Run this command from the repository root with Python 3.10 or newer.
+With Python 3.10 or later, run this command from the repository root. The tests use only the standard library.
 
 ```sh
 python -m unittest discover -s tests -v
